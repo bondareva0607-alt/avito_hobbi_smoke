@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Сообщения Avito</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #00aaff;
+      --accent-soft: #e8f7ff;
+      --green: #04d962;
+      --green-soft: #eafcf1;
+      --red: #ff4053;
+      --red-soft: #ffecef;
+      --purple: #8b5cf6;
+      --purple-soft: #f3ecff;
+      --shadow: 0 14px 34px rgba(16, 24, 40, 0.08);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #f7f8fa 0%, #f3f5f8 100%);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero, .panel, .result, .logic, .quality {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 26px;
+      margin-bottom: 22px;
+      background: linear-gradient(135deg, #eef9ff 0%, #f2fff7 50%, #fff2f5 100%);
+      border: 1px solid #dbeafe;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      color: #111827;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 900px;
+      font-size: 15px;
+    }
+
+    .panel {
+      padding: 20px;
+      margin-bottom: 22px;
+      border-top: 4px solid var(--accent);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .filter-field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #374151;
+    }
+
+    select {
+      width: 100%;
+      border: 1px solid #dbe3ea;
+      border-radius: 13px;
+      padding: 12px 13px;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(0, 170, 255, 0.15);
+    }
+
+    .result, .logic, .quality {
+      padding: 22px;
+    }
+
+    .result { border-top: 4px solid var(--green); }
+    .logic { margin-top: 22px; border-top: 4px solid var(--purple); }
+    .quality { margin-top: 22px; border-top: 4px solid var(--red); }
+
+    .section-title {
+      margin: 0 0 15px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .blue {
+      background: var(--accent-soft);
+      color: #0077b6;
+      border-color: #b9e7ff;
+    }
+
+    .green {
+      background: var(--green-soft);
+      color: #0b7a3f;
+      border-color: #c8f3d7;
+    }
+
+    .formula {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .formula-card {
+      border: 1px solid #e6eef5;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+      padding: 14px;
+    }
+
+    .formula-card strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+      color: #111827;
+    }
+
+    .formula-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .message-card {
+      border: 1px solid #e6eef5;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fcfdff;
+      margin-bottom: 16px;
+    }
+
+    .message-card:nth-child(4n+1) { border-left: 5px solid var(--accent); }
+    .message-card:nth-child(4n+2) { border-left: 5px solid var(--green); }
+    .message-card:nth-child(4n+3) { border-left: 5px solid var(--purple); }
+    .message-card:nth-child(4n+4) { border-left: 5px solid var(--red); }
+
+    .message-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      background: #f7faff;
+      border-bottom: 1px solid #e6eef5;
+      font-weight: 800;
+    }
+
+    .message-body {
+      padding: 16px;
+      white-space: pre-wrap;
+      font-size: 15px;
+      background: #ffffff;
+    }
+
+    .copy-btn {
+      border: 1px solid #cfe8ff;
+      border-radius: 13px;
+      padding: 8px 10px;
+      background: var(--accent-soft);
+      color: #0077b6;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .copy-btn:hover { background: #d9f2ff; }
+
+    .copy-ok {
+      display: none;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .table th, .table td {
+      padding: 12px;
+      border-bottom: 1px solid #edf1f5;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .table th {
+      background: #f7faff;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .table tr:hover td { background: #fcfdff; }
+
+    .bad { color: var(--red); font-weight: 800; }
+    .good { color: var(--green); font-weight: 800; }
+
+    @media (max-width: 800px) {
+      .filters { grid-template-columns: 1fr; }
+      .formula { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Сообщения Avito</h1>
+      <p>Дашборд для работы с клиентами в Avito. Выберите тип общения и сценарий — ниже появятся готовые варианты сообщений или открытые вопросы для продолжения диалога.</p>
+    </section>
+
+    <section class="panel">
+      <div class="filters">
+        <div class="filter-field">
+          <label for="communicationType">Общение с клиентом</label>
+          <select id="communicationType">
+            <option value="primary">Первичное</option>
+            <option value="repeat">Повторное</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="scenario">Сценарий</label>
+          <select id="scenario"></select>
+        </div>
+      </div>
+    </section>
+
+    <section class="result">
+      <div class="meta" id="meta"></div>
+      <h2 class="section-title" id="resultTitle"></h2>
+      <div class="formula" id="formula"></div>
+      <div id="messages"></div>
+    </section>
+
+    <section class="logic">
+      <h2 class="section-title">Логика работы</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Тип общения</th>
+            <th>Задача менеджера</th>
+            <th>Главный принцип</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Первичное</td>
+            <td>Получить первый осознанный ответ клиента.</td>
+            <td>Не просто информировать, а задавать один открытый вопрос.</td>
+          </tr>
+          <tr>
+            <td>Повторное</td>
+            <td>Вернуть клиента в диалог, если он затих или не оставил номер.</td>
+            <td>Не давить вопросом «актуально?», а дать простой следующий шаг.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="quality">
+      <h2 class="section-title">Стоп-ошибки</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Нельзя</th>
+            <th>Почему</th>
+            <th>Заменяем на</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="bad">Оставьте номер телефона</span> первым сообщением</td>
+            <td>Клиент еще не вовлечен и не понял ценность общения.</td>
+            <td><span class="good">Открытый вопрос по задаче клиента.</span></td>
+          </tr>
+          <tr>
+            <td><span class="bad">Актуально?</span></td>
+            <td>Легко проигнорировать или ответить «нет».</td>
+            <td><span class="good">Могу отправить короткое сравнение / рассчитать доставку / подсказать по модели.</span></td>
+          </tr>
+          <tr>
+            <td><span class="bad">Что решили?</span></td>
+            <td>Звучит как давление и не дает пользы.</td>
+            <td><span class="good">Остались вопросы по комплектации или цене?</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    var scenarioOptions = {
+      primary: [
+        { value: "question", label: "Клиент сам написал вопрос" },
+        { value: "consulting", label: "Клиент по рассылке: консультация-сопровождение" },
+        { value: "discount", label: "Клиент по рассылке: скидка" },
+        { value: "profile", label: "Клиент заинтересовался профилем, но ничего не написал" }
+      ],
+      repeat: [
+        { value: "phone", label: "Мягкий запрос номера телефона" },
+        { value: "silent", label: "Клиент затих в чате" },
+        { value: "choice", label: "Вернуть через выбор из двух вариантов" },
+        { value: "content", label: "Предложить видео / обзор / сравнение" },
+        { value: "delivery", label: "Вернуть к расчету доставки / итоговой суммы" }
+      ]
+    };
+
+    var labels = {
+      primary: "Первичное общение",
+      repeat: "Повторное общение",
+      question: "Клиент сам написал вопрос",
+      consulting: "Консультация-сопровождение",
+      discount: "Скидка",
+      profile: "Интерес к профилю",
+      phone: "Мягкий запрос номера телефона",
+      silent: "Клиент затих в чате",
+      choice: "Выбор из двух вариантов",
+      content: "Видео / обзор / сравнение",
+      delivery: "Расчет доставки / итоговой суммы"
+    };
+
+    function joinMessage(lines) {
+      return lines.join(String.fromCharCode(10) + String.fromCharCode(10));
+    }
+
+    var messageSets = {
+      question: [
+        ["Подскажите, вы рассматриваете оборудование для себя или под продажи?"],
+        ["Чтобы подсказать точнее, уточню: вы уже коптили раньше или только выбираете первое оборудование?"],
+        ["Что планируете готовить чаще: рыбу, мясо, сыр/колбасы или разные продукты?"]
+      ],
+      consulting: [
+        ["Здравствуйте! Могу вас проконсультировать и подсказать, какой вариант оборудования лучше подойдёт под вашу задачу.", "Подскажите, вы рассматриваете оборудование для себя или под продажи?"],
+        ["Здравствуйте! Давайте подскажу по выбору, чтобы не брать лишний объём и не переплачивать за то, что вам не нужно.", "Что планируете готовить чаще: рыбу, мясо, сыр/колбасы или разные продукты?"],
+        ["Здравствуйте! Помогу сориентироваться по оборудованию и подобрать вариант под вашу задачу.", "У вас уже есть опыт копчения или только планируете начать?"]
+      ],
+      discount: [
+        ["Здравствуйте! Это компания Hobbi Smoke. Скидку за вами закрепляем.", "Подскажите, вы рассматриваете оборудование для себя или под продажи?"],
+        ["Здравствуйте! Hobbi Smoke на связи. Скидку за вами закрепим.", "Что планируете готовить чаще: рыбу, мясо, сыр/колбасы или разные продукты?"],
+        ["Здравствуйте! Это Hobbi Smoke. Скидку за вами закрепляем.", "Уточню, чтобы подсказать подходящий вариант: у вас уже есть опыт копчения или выбираете первое оборудование?"]
+      ],
+      profile: [
+        ["Здравствуйте! Это Hobbi Smoke. Если сейчас присматриваете оборудование для копчения, могу быстро сориентировать по вариантам.", "Вы подбираете для себя или под продажи?"],
+        ["Здравствуйте! Подскажу по оборудованию для копчения без лишнего каталога.", "Что планируете готовить чаще: рыбу, мясо, сыр/колбасы или разные продукты?"],
+        ["Здравствуйте! Могу помочь с выбором оборудования Hobbi Smoke.", "У вас уже есть опыт копчения или выбираете первое оборудование?"]
+      ],
+      phone: [
+        ["Могу быстро сориентировать вас по модели, комплектации и итоговой стоимости.", "Если удобно, оставьте номер — я наберу и коротко всё подскажу."]
+      ],
+      silent: [
+        ["Здравствуйте! Не хочу закидывать вас лишней информацией.", "Подскажите, что сейчас важнее: разобраться с моделью, ценой или доставкой?"]
+      ],
+      choice: [
+        ["Чтобы проще было двигаться дальше, могу сделать двумя способами.", "Либо кратко сравню варианты в чате, либо созвонимся на 5 минут и быстрее всё разберём. Как вам удобнее?"]
+      ],
+      content: [
+        ["Могу отправить короткий обзор, чтобы было понятнее, как устроено оборудование и что входит в комплект.", "Отправить вам видео/обзор?"]
+      ],
+      delivery: [
+        ["Если модель в целом подходит, следующий шаг — посчитать доставку и итоговую стоимость.", "В какой город отправка?"]
+      ]
+    };
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function copyMessage(index) {
+      var text = document.getElementById("message-" + index).innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() { showCopied(index); });
+      } else {
+        var area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        document.body.removeChild(area);
+        showCopied(index);
+      }
+    }
+
+    function showCopied(index) {
+      var ok = document.getElementById("ok-" + index);
+      ok.style.display = "inline";
+      setTimeout(function() { ok.style.display = "none"; }, 1500);
+    }
+
+    function updateScenarioOptions() {
+      var communicationType = document.getElementById("communicationType").value;
+      var scenarioSelect = document.getElementById("scenario");
+      var options = scenarioOptions[communicationType];
+      var html = "";
+      for (var i = 0; i < options.length; i++) {
+        html += '<option value="' + options[i].value + '">' + options[i].label + '</option>';
+      }
+      scenarioSelect.innerHTML = html;
+      render();
+    }
+
+    function renderFormula(communicationType) {
+      var cards;
+      if (communicationType === "primary") {
+        cards = [
+          ["1. Начать по-человечески", "Без давления и лишнего официоза."],
+          ["2. Дать опору", "Показать, чем менеджер поможет."],
+          ["3. Задать вопрос", "Один открытый вопрос для ответа клиента."]
+        ];
+      } else {
+        cards = [
+          ["1. Вернуть контекст", "Коротко напомнить, по чему пишем."],
+          ["2. Дать пользу", "Предложить расчёт, обзор, сравнение или звонок."],
+          ["3. Упростить ответ", "Задать лёгкий вопрос или дать выбор."]
+        ];
+      }
+
+      var html = "";
+      for (var i = 0; i < cards.length; i++) {
+        html += '<div class="formula-card"><strong>' + cards[i][0] + '</strong><span>' + cards[i][1] + '</span></div>';
+      }
+      document.getElementById("formula").innerHTML = html;
+    }
+
+    function render() {
+      var communicationType = document.getElementById("communicationType").value;
+      var scenario = document.getElementById("scenario").value;
+      document.getElementById("meta").innerHTML = '<span class="pill blue">' + labels[communicationType] + '</span><span class="pill green">' + labels[scenario] + '</span>';
+      document.getElementById("resultTitle").textContent = communicationType === "primary" ? "Варианты первичного сообщения" : "Варианты повторного сообщения";
+      renderFormula(communicationType);
+
+      var messages = messageSets[scenario] || [];
+      var html = "";
+      for (var i = 0; i < messages.length; i++) {
+        var message = joinMessage(messages[i]);
+        html += '<div class="message-card">';
+        html += '<div class="message-head"><span>Вариант ' + (i + 1) + '</span>';
+        html += '<div style="display:flex; align-items:center; gap:8px;">';
+        html += '<span class="copy-ok" id="ok-' + i + '">Скопировано</span>';
+        html += '<button class="copy-btn" type="button" onclick="copyMessage(' + i + ')">Скопировать</button>';
+        html += '</div></div>';
+        html += '<div class="message-body" id="message-' + i + '">' + escapeHtml(message) + '</div>';
+        html += '</div>';
+      }
+      document.getElementById("messages").innerHTML = html;
+    }
+
+    document.getElementById("communicationType").addEventListener("change", updateScenarioOptions);
+    document.getElementById("scenario").addEventListener("change", render);
+    updateScenarioOptions();
+  </script>
+</body>
+</html>
